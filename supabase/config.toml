@@ -1,0 +1,6 @@
+# Configuração para uso com a Supabase CLI (supabase start / supabase link)
+[auth]
+enable_anonymous_sign_ins = true
+
+[realtime]
+enabled = true
