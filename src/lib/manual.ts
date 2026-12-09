@@ -2,9 +2,8 @@ import type { Block } from './rules';
 
 export const MANUAL: Block[] = [
   { t: 'h', text: 'Como o sistema funciona' },
-  { t: 'p', text: 'Neste sistema, Cidade Dorme é jogado com todas as pessoas presencialmente no mesmo local, onde cada pessoa utiliza seu próprio celular, tablet ou computador. O sistema sorteia as classes em segredo, e mostra a cada jogador só o que lhe pertence e sincroniza tudo em tempo real no celular do narrador. As conversas, acusações e defesas acontecem por diálogo entre os jogadores.' },
+  { t: 'p', text: 'Neste sistema, Cidade Dorme é jogado com todas as pessoas presencialmente no mesmo local, onde cada pessoa utiliza seu próprio celular, tablet ou computador. O sistema sorteia as classes em segredo, mostra a cada jogador só o que lhe pertence e sincroniza tudo em tempo real no celular do narrador. As conversas, acusações e defesas acontecem por diálogo entre os jogadores.' },
   { t: 'li', text: 'Para jogar é necessário somente que cada jogador tenha acesso à internet e esteja na mesma sala que os outros jogadores, conectados pelo link compartilhado ou QR Code gerado pelo criador da sessão, para que os dados estejam sincronizados.' },
-
 
   { t: 'h', text: 'Funções do sistema' },
   { t: 'li', text: 'Host: quem cria a sala. Compartilha o acesso, fecha as entradas, dispara o sorteio e pode cancelar ou refazer a partida. O Host não vê as classes dos outros, a menos que também seja o Narrador.' },
@@ -14,31 +13,31 @@ export const MANUAL: Block[] = [
   { t: 'h', text: 'Parte 1: criando a partida (Host)' },
   { t: 'li', text: '1. Na tela inicial, toque em Criar nova partida.' },
   { t: 'li', text: '2. Dê um nome à sala (por exemplo, Noite de sexta), escreva seu nome ou apelido e escolha um avatar para caso se torne um jogador.' },
-  { t: 'li', text: '3. Escolha quem será o Narrador. Serei o Narrador: você conduz a primeira partida e não recebe personagem. Sortear Narrador: o sistema sorteia uma pessoa entre todos os participantes da sala (incluíndo você); você continua sendo o administrador.' },
+  { t: 'li', text: '3. Escolha quem será o Narrador. Serei o Narrador: você conduz a primeira partida e não recebe personagem. Sortear Narrador: o sistema sorteia uma pessoa entre todos os participantes da sala (incluindo você); você continua sendo o administrador.' },
   { t: 'li', text: '4. Toque em Criar sala. Aparecem o código da sala (6 letras e números), o link e o QR Code.' },
   { t: 'li', text: '5. Convide os jogadores usando os botões: Copiar código, Copiar link, Compartilhar (abre WhatsApp e outros apps no celular) ou mostrando o QR Code na tela para que escaneiem.' },
   { t: 'li', text: '6. Toque em Acessar painel. Você entra na sala de espera e vê, em tempo real, quem vai chegando. O ícone de compartilhar, no topo, reabre o convite quando precisar.' },
   { t: 'li', text: '7. Se alguém entrou por engano ou está ausente, toque no X ao lado do nome para remover. A pessoa poderá entrar de novo com o código.' },
   { t: 'li', text: '8. Quando todos estiverem na sala, toque em Encerrar entradas e sortear e confirme. Isso fecha a sala para novos jogadores, define o Narrador e sorteia as classes uma única vez. O botão só libera com pelo menos 7 pessoas na sala (contando com o narrador).' },
   { t: 'p', text: 'Atenção: depois do sorteio ninguém novo consegue entrar. Quem já estava na sala pode sair e voltar sem problema.' },
-  { t: 'p', text: 'É possível excluir uma sala criada caso necessário apertando no botão no final da tela Apagar sala.' },
+  { t: 'p', text: 'É possível excluir uma sala criada, caso necessário, tocando no botão Apagar sala no final da tela.' },
 
   { t: 'h', text: 'Configurar as classes (Host)' },
-  { t: 'p', text: 'Na sala de espera, o Host vê a tabela de jogadores efetivos e pode ajustar quantos assassinos, detetives e médicos haverá. A configuração vale para o próximo sorteio, inclusive Novo jogo. Esta configuração pode ser feita, selecionando o número aproximado de jogadores da tabela disponível e podendo também alterar o número de classes especiais nos botões de alteração logo a baixo da tabela.' },
+  { t: 'p', text: 'Na sala de espera, o Host vê a tabela de jogadores efetivos e pode ajustar quantos assassinos, detetives e médicos haverá. A configuração vale para o próximo sorteio, inclusive Novo jogo. Para configurar, selecione na tabela o número aproximado de jogadores e, se quiser, altere o número de classes especiais nos botões logo abaixo da tabela.' },
   { t: 'li', text: 'Jogadores efetivos esperados: use [−] e [+] (ou toque numa linha da tabela) para dizer, mais ou menos, quantos vão jogar, sem contar o Narrador. A tabela define o máximo de cada classe para essa quantidade.' },
   { t: 'li', text: 'Assassinos: de 1 até o máximo da tabela.' },
   { t: 'li', text: 'Detetives e médicos: de 1 até o máximo da tabela. Os dois andam juntos: ao diminuir ou aumentar um, o outro muda na mesma medida.' },
   { t: 'li', text: 'Cidadãos: sempre o valor restante.' },
-  { t: 'li', text: 'Voltar ao padrão da tabela: desfaz o ajuste manual. Isso pode ser feito selecionando alguma configuração da tabela.' },
+  { t: 'li', text: 'Voltar ao padrão da tabela: desfaz o ajuste manual. Isso também acontece ao selecionar outra linha da tabela.' },
   { t: 'p', text: 'Se, na hora do sorteio, o número real de jogadores cair em outra faixa da tabela, os valores acima do máximo dessa faixa são reduzidos automaticamente. O painel mostra, antes do sorteio, a distribuição que será usada.' },
 
-  
+  { t: 'h', text: 'Minhas salas' },
   { t: 'li', text: 'Minhas salas: na tela inicial, aparece quando você criou salas neste navegador. Lista as salas e permite entrar ou apagar cada uma.' },
   { t: 'li', text: 'Cada pessoa pode ter até 5 salas ao mesmo tempo. Salas sem nenhuma atividade há mais de 24 horas são apagadas automaticamente.' },
   { t: 'p', text: 'As salas ficam ligadas ao navegador em que foram criadas (não há login). Se você limpar os dados do navegador ou trocar de aparelho, não conseguirá mais administrar aquela sala; ela será apagada sozinha depois de 24 horas sem atividade.' },
 
   { t: 'h', text: 'Como instruir os jogadores a entrar' },
-  { t: 'p', text: 'Utilize o item 5 da Parte 1: "criando a partida (Host):" e instrua os jogadores a clicarem no botão Participar de partida e escolher um método de entrar na sala, por código da sala ou escaneando o QR Code.
+  { t: 'p', text: 'Utilize o item 5 da Parte 1 (criando a partida) para enviar o convite e instrua os jogadores a tocarem no botão Participar de partida e escolherem um método de entrar na sala: pelo código da sala ou escaneando o QR Code.' },
   { t: 'p', text: 'Regras da entrada: o nome precisa ser único na sala (maiúsculas e minúsculas contam como iguais), a sala aceita até 25 participantes e só aceita novos jogadores antes do sorteio.' },
 
   { t: 'h', text: 'Parte 2: a sala de espera (todos)' },
@@ -49,11 +48,11 @@ export const MANUAL: Block[] = [
   { t: 'li', text: 'Se você fechar o navegador ou perder o sinal, não é eliminado: ao abrir o site de novo, volta para a mesma sala e o mesmo personagem.' },
 
   { t: 'h', text: 'Parte 3: painel dos jogadores' },
-  { t: 'p', text: 'As classes são sorteadas aleatóriamente pelo servidor, com a quantidade exata da tabela de personagens (veja as Regras do jogo). Ninguém escolhe nem troca a própria classe, e cada novo jogo gera um novo sorteio.' },
+  { t: 'p', text: 'As classes são sorteadas aleatoriamente pelo servidor, com a quantidade exata da tabela de personagens (veja as Regras do jogo). Ninguém escolhe nem troca a própria classe, e cada novo jogo gera um novo sorteio.' },
   { t: 'li', text: 'Quando a partida começa, seu personagem aparece no centro da tela, em destaque, com nome, ilustração, descrição e objetivo.' },
   { t: 'li', text: 'Depois de 3 segundos o cartão diminui e fica fixo no canto superior esquerdo da tela do jogador, visível durante toda a partida.' },
   { t: 'li', text: 'Para rever os detalhes, toque no cartão: ele cresce por 3 segundos e volta ao canto.' },
-  { t: 'li', text: 'Sua classe é privada. Ninguém vê a de outra pessoa, e o sistema não envia essa informação aos outros aparelhos somente ao narrador.' },
+  { t: 'li', text: 'Sua classe é privada. Ninguém vê a de outra pessoa, e o sistema não envia essa informação aos outros aparelhos, somente ao narrador.' },
   { t: 'li', text: 'Assassinos veem a identidade dos parceiros assassinos (na lista de jogadores e na hora de escolher a vítima).' },
   { t: 'li', text: 'O Narrador vê a classe de todos no painel dele.' },
   { t: 'li', text: 'Ao fim da partida, todas as classes são reveladas para todos.' },

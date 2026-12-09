@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, Loader2, TriangleAlert, X } from 'lucide-react';
 import { errorMessage } from '../lib/api';
 
@@ -87,7 +88,8 @@ export function Modal({ open, onClose, title, children, wide = false }: {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // portal: o modal sempre cobre a tela inteira, mesmo aberto de dentro de um cartão com blur/transform
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label={title}
         className={`panel flex max-h-[92dvh] w-full flex-col animate-rise rounded-b-none sm:rounded-b-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
@@ -97,7 +99,8 @@ export function Modal({ open, onClose, title, children, wide = false }: {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -144,6 +147,25 @@ export function Cover({ children, strong = false }: { children: ReactNode; stron
         style={{ backgroundSize: '100% 100%' }} />
       <div className="absolute inset-x-0 top-[calc(100vw*0.5625*0.7)] bottom-0 bg-gradient-to-b from-transparent to-night-950 md:hidden" />
       <div className="relative z-10 min-h-dvh">{children}</div>
+    </div>
+  );
+}
+
+/* ---------- Palco: tela fixa (sem rolagem da página); só o conteúdo do cartão rola ---------- */
+export function Stage({ header, footer, children, wide = false }: {
+  header?: ReactNode; footer?: ReactNode; children: ReactNode; wide?: boolean;
+}) {
+  return (
+    <div className="fixed inset-x-0 top-0 overflow-hidden bg-night-950" style={{ height: '100dvh' }}>
+      <img src="/capa.png" alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '52% 35%' }} />
+      <div className="absolute inset-0 bg-gradient-to-b from-night-950/75 via-night-950/85 to-night-950/95" />
+      <div className="relative z-10 flex h-full items-center justify-center px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
+        <div className={`panel flex max-h-full w-full flex-col overflow-hidden animate-rise ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
+          {header && <div className="shrink-0 border-b border-silver-400/15 px-5 py-4">{header}</div>}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
+          {footer && <div className="shrink-0 border-t border-silver-400/15 px-5 py-4">{footer}</div>}
+        </div>
+      </div>
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { ROLE_INFO } from '../lib/utils';
 import type { Player, Role, Vote } from '../types';
 
 /** Lista pública. `roleOf` só traz classes que o servidor liberou para quem está vendo. */
-export function PlayerList({ players, narratorId, hostUserId, roleOf, votes, onlineIds, meId, highlight }: {
+export function PlayerList({ players, narratorId, hostUserId, roleOf, votes, onlineIds, meId, highlight, single }: {
   players: Player[]; narratorId: string | null; hostUserId?: string;
-  roleOf?: (id: string) => Role | undefined; votes?: Vote[]; onlineIds?: Set<string>; meId?: string; highlight?: Set<string>;
+  roleOf?: (id: string) => Role | undefined; votes?: Vote[]; onlineIds?: Set<string>; meId?: string; highlight?: Set<string>; single?: boolean;
 }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className={`grid gap-2 ${single ? '' : 'sm:grid-cols-2'}`}>
       {players.map((p) => {
         const isNarr = p.id === narratorId;
         const role = roleOf?.(p.id);

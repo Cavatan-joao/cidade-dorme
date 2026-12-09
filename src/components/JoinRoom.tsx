@@ -5,7 +5,7 @@ import { api, type RoomLookup } from '../lib/api';
 import { randomAvatarId } from '../lib/avatars';
 import { parseInvite } from '../lib/utils';
 import { AvatarPicker } from './AvatarPicker';
-import { Btn, Cover, useAction } from './ui';
+import { Btn, Stage, useAction } from './ui';
 
 function QrScanner({ onResult }: { onResult: (text: string) => void }) {
   const [err, setErr] = useState<string | null>(null);
@@ -71,52 +71,58 @@ export function JoinRoom({ initial, onBack, onEnter }: {
     if (id) onEnter(id);
   };
 
-  return (
-    <Cover strong>
-      <main className="mx-auto max-w-md px-6 py-6 pt-[40vw] md:pt-40">
-        <button className="mb-4 inline-flex items-center gap-1 text-sm text-silver-300 hover:text-white" onClick={onBack}><ArrowLeft size={16} />Voltar</button>
-        <div className="panel space-y-5 p-6 animate-rise">
-          <h1 className="title-serif text-2xl">Participar de partida</h1>
+  const back = (
+    <button className="inline-flex items-center gap-1 text-sm text-silver-300 hover:text-white" onClick={onBack}><ArrowLeft size={16} />Voltar</button>
+  );
 
-          {!info ? (
-            <>
-              <div className="grid grid-cols-2 gap-2" role="tablist">
-                {([['code', 'Código da sala', Hash], ['qr', 'QR Code', Camera]] as const).map(([k, label, Icon]) => (
-                  <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setProblem(null); }}
-                    className={`btn ${tab === k ? 'border-silver-200 bg-night-700 text-white' : 'border-silver-400/30 text-silver-400'}`}><Icon size={16} />{label}</button>
-                ))}
-              </div>
-              {tab === 'code' ? (
-                <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void lookup(code, token); }}>
-                  <input className="input text-center font-serif text-2xl uppercase tracking-[.3em]" value={code} maxLength={6} autoCapitalize="characters" autoComplete="off"
-                    placeholder="CÓDIGO" aria-label="Código da sala"
-                    onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); setToken(null); }} />
-                  <Btn type="submit" className="w-full" loading={busy === 'lookup'} disabled={code.length < 6 && !token}>Buscar sala</Btn>
-                </form>
-              ) : <QrScanner onResult={onScan} />}
-              {problem && <p className="rounded-lg border border-blood-500/50 bg-blood-600/15 px-3 py-2 text-sm text-red-100" role="alert">{problem}</p>}
-            </>
-          ) : (
-            <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (name.trim().length >= 2) void join(); }}>
-              <div className="rounded-lg border border-silver-400/25 bg-night-950/60 p-3 text-center">
-                <p className="text-sm text-silver-400">Você vai entrar na sala</p>
-                <p className="title-serif text-xl">{info.name}</p>
-                <p className="text-xs text-silver-500">{info.players} participante(s) até agora</p>
-              </div>
-              <label className="block">
-                <span className="mb-1 block text-sm text-silver-300">Seu nome ou apelido</span>
-                <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoComplete="off" autoFocus />
-              </label>
-              <div>
-                <span className="mb-2 block text-sm text-silver-300">Seu avatar</span>
-                <AvatarPicker value={avatar} onChange={setAvatar} />
-              </div>
-              <Btn type="submit" className="w-full !py-4" loading={busy === 'join'} disabled={name.trim().length < 2}>Entrar na sala</Btn>
-              <button type="button" className="w-full text-center text-sm text-silver-400 hover:text-white" onClick={() => { setInfo(null); setProblem(null); }}>Usar outro código</button>
-            </form>
-          )}
+  if (info) {
+    return (
+      <Stage
+        header={<div className="flex items-center justify-between gap-3"><h1 className="title-serif text-xl sm:text-2xl">Entrar na sala</h1>{back}</div>}
+        footer={<Btn className="w-full !py-3.5" loading={busy === 'join'} disabled={name.trim().length < 2} onClick={() => void join()}>Entrar na sala</Btn>}
+      >
+        <div className="space-y-5" onKeyDown={(e) => { if (e.key === 'Enter' && name.trim().length >= 2) void join(); }}>
+          <div className="rounded-lg border border-silver-400/25 bg-night-950/60 p-3 text-center">
+            <p className="text-sm text-silver-400">Você vai entrar na sala</p>
+            <p className="title-serif text-xl">{info.name}</p>
+            <p className="text-xs text-silver-500">{info.players} participante(s) até agora</p>
+          </div>
+          <label className="block">
+            <span className="mb-1 block text-sm text-silver-300">Seu nome ou apelido</span>
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoComplete="off" autoFocus />
+          </label>
+          <div>
+            <span className="mb-2 block text-sm text-silver-300">Seu avatar</span>
+            <AvatarPicker value={avatar} onChange={setAvatar} />
+          </div>
+          <button type="button" className="w-full text-center text-sm text-silver-400 hover:text-white" onClick={() => { setInfo(null); setProblem(null); }}>Usar outro código</button>
         </div>
-      </main>
-    </Cover>
+      </Stage>
+    );
+  }
+
+  return (
+    <Stage
+      header={<div className="flex items-center justify-between gap-3"><h1 className="title-serif text-xl sm:text-2xl">Participar de partida</h1>{back}</div>}
+      footer={tab === 'code' ? (
+        <Btn className="w-full !py-3.5" loading={busy === 'lookup'} disabled={code.length < 6 && !token} onClick={() => void lookup(code, token)}>Buscar sala</Btn>
+      ) : undefined}
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-2" role="tablist">
+          {([['code', 'Código da sala', Hash], ['qr', 'QR Code', Camera]] as const).map(([k, label, Icon]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setProblem(null); }}
+              className={`btn ${tab === k ? 'border-silver-200 bg-night-700 text-white' : 'border-silver-400/30 text-silver-400'}`}><Icon size={16} />{label}</button>
+          ))}
+        </div>
+        {tab === 'code' ? (
+          <input className="input text-center font-serif text-2xl uppercase tracking-[.3em]" value={code} maxLength={6} autoCapitalize="characters" autoComplete="off"
+            placeholder="CÓDIGO" aria-label="Código da sala"
+            onKeyDown={(e) => { if (e.key === 'Enter') void lookup(code, token); }}
+            onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); setToken(null); }} />
+        ) : <QrScanner onResult={onScan} />}
+        {problem && <p className="rounded-lg border border-blood-500/50 bg-blood-600/15 px-3 py-2 text-sm text-red-100" role="alert">{problem}</p>}
+      </div>
+    </Stage>
   );
 }
