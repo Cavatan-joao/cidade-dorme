@@ -93,9 +93,14 @@ export function useRoomState(roomId: string | null, userId: string | null) {
     let wasDown = false;
     const ch = supabase
       .channel(`sala:${roomId}`, { config: { presence: { key: userId } } })
+      // INSERT/UPDATE aceitam filtro por coluna; DELETE NÃO (o Realtime só conhece a chave primária no DELETE),
+      // por isso os DELETE são assinados sem filtro e apenas disparam uma releitura do banco.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'players', filter: `room_id=eq.${roomId}` }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_sessions', filter: `room_id=eq.${roomId}` }, refresh)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'players' }, refresh)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'rooms' }, refresh)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'game_sessions' }, refresh)
       // tabelas sem room_id: o RLS só entrega eventos de salas das quais a pessoa faz parte
       .on('postgres_changes', { event: '*', schema: 'public', table: 'player_roles' }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'night_actions' }, refresh)
@@ -115,7 +120,9 @@ export function useRoomState(roomId: string | null, userId: string | null) {
         }
       });
 
-    const poll = window.setInterval(() => void load(), 20000); // rede de segurança
+    const poll = window.setInterval(() => void load(), 10000); // rede de segurança
+    const onManual = () => refresh();
+    window.addEventListener('cd:refresh', onManual);
     const onVisible = () => {
       if (document.visibilityState === 'visible') { void load(); api.touchPresence(roomId, true).catch(() => {}); }
       else api.touchPresence(roomId, false).catch(() => {});
@@ -128,6 +135,7 @@ export function useRoomState(roomId: string | null, userId: string | null) {
     return () => {
       window.clearTimeout(timer.current);
       window.clearInterval(poll);
+      window.removeEventListener('cd:refresh', onManual);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('focus', onOnline);

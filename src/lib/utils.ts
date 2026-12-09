@@ -46,6 +46,17 @@ export function roleCounts(n: number): { assassins: number; detectives: number; 
   return { assassins: a, detectives: d, doctors: m, citizens: n - a - d - m };
 }
 
+export const BANDS: [number, number][] = [[6, 7], [8, 10], [11, 13], [14, 16], [17, 20], [21, 24]];
+
+/** Espelha role_counts_custom do servidor: ajuste do Host limitado pela tabela (máximo) e por 1 (mínimo). */
+export function customCounts(n: number, a: number | null, s: number | null) {
+  const t = roleCounts(n);
+  if (!t) return null;
+  const aa = Math.max(1, Math.min(a ?? t.assassins, t.assassins));
+  const ss = Math.max(1, Math.min(s ?? t.detectives, t.detectives));
+  return { assassins: aa, detectives: ss, doctors: ss, citizens: n - aa - 2 * ss };
+}
+
 export function countMessage(effective: number): string | null {
   if (effective < 6) return `Faltam ${6 - effective} jogador(es): são necessários pelo menos 6 jogadores efetivos (sem contar o Narrador).`;
   if (effective > 24) return 'Há jogadores demais: o máximo é de 24 jogadores efetivos (sem contar o Narrador).';

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Check, Gavel, Minus, Moon, Play, Plus, RefreshCw, Shuffle, Sun, WifiOff, XOctagon } from 'lucide-react';
 import { api } from '../lib/api';
 import { Avatar } from '../lib/avatars';
-import { NIGHT_STEP_LABEL, PHASE_LABEL, ROLE_INFO, countMessage, roleCounts } from '../lib/utils';
+import { NIGHT_STEP_LABEL, PHASE_LABEL, ROLE_INFO, countMessage } from '../lib/utils';
 import type { Connection } from '../hooks/useRoomState';
 import type { RoomState } from '../types';
+import { DeleteRoomButton } from './DeleteRoomButton';
+import { RoleConfigButton } from './RoleConfig';
 import { WinnerBanner } from './WinnerBanner';
 import { Btn, ConfirmDialog, HelpButton, useAction } from './ui';
 
@@ -28,7 +30,7 @@ export function NarratorPanel({ s, onlineIds, connection, onHelp }: {
   const aliveCount = effective.filter((p) => p.is_alive).length;
   const roleOf = (id: string) => roles.find((r) => r.player_id === id)?.role;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.display_name ?? '?';
-  const counts = roleCounts(effective.length);
+  const nRole = (r: string) => roles.filter((x) => x.role === r).length;
   const problem = countMessage(effective.length);
 
   const waiting = session.status === 'waiting';
@@ -85,7 +87,7 @@ export function NarratorPanel({ s, onlineIds, connection, onHelp }: {
           </div>
           {waiting && (
             <p className="mt-2 text-sm text-silver-300">
-              {problem ?? `Distribuição sorteada: ${counts!.assassins} assassino(s), ${counts!.detectives} detetive(s), ${counts!.doctors} médico(s) e ${counts!.citizens} cidadão(s).`}
+              {problem ?? `Distribuição sorteada: ${nRole('ASSASSINO')} assassino(s), ${nRole('DETETIVE')} detetive(s), ${nRole('MEDICO')} médico(s) e ${nRole('CIDADAO')} cidadão(s).`}
             </p>
           )}
           {active && phase === 'NOITE' && step && (
@@ -158,6 +160,12 @@ export function NarratorPanel({ s, onlineIds, connection, onHelp }: {
           <Btn variant="danger" disabled={!active} loading={busy === 'cancel'} onClick={() => setConfirm('cancel')}><XOctagon size={16} />Cancelar partida</Btn>
         </section>
         {waiting && problem && <p className="text-center text-sm text-silver-400">{problem}</p>}
+        {s.isHost && (
+          <section className="grid grid-cols-2 gap-3 border-t border-silver-400/15 pt-4" aria-label="Administração do Host">
+            <RoleConfigButton room={room} playersCount={players.length} />
+            <DeleteRoomButton roomId={room.id} roomName={room.name} />
+          </section>
+        )}
       </main>
 
       <ConfirmDialog open={confirm === 'new'} danger={false} title="Novo jogo?" confirmLabel="Novo jogo"

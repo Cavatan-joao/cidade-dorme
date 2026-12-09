@@ -29,9 +29,24 @@ Nunca coloque a `service_role` no front-end. Este projeto não precisa dela.
 - **Realtime**: eventos apenas avisam "mudou"; o cliente relê o banco (fonte da verdade). Reconexão, volta de aba e polling de segurança (20 s) reconstroem o estado. Presença (bolinha verde) usa Realtime Presence.
 - **Regras interpretadas**: vítima dos assassinos = alvo mais escolhido entre assassinos vivos (empate ou sem escolha = ninguém); assassinos não podem mirar assassinos; detetive investiga uma vez por noite; votação: mais votado único é eliminado, empate leva a um desempate entre os empatados, novo empate = ninguém; sem votos = ninguém.
 
+## Salas, limpeza e identidade
+
+Não há login: cada navegador recebe uma identidade anônima (Supabase Auth) que fica guardada nele. O Host é o dono da sala por essa identidade.
+
+- **Apagar sala:** só o Host dono (`delete_room`). Apaga em cascata jogadores, partidas, votos e ações. Os outros clientes voltam sozinhos para a tela inicial.
+- **Minhas salas:** a tela inicial lista as salas criadas por esta identidade (`my_rooms`).
+- **Limite:** no máximo 5 salas por identidade (`create_room`).
+- **Limpeza automática:** salas sem atividade há mais de 24 h são apagadas sempre que alguém cria uma sala (`_cleanup_old_rooms`).
+- **Se perder a identidade** (limpou os dados do navegador): a sala some sozinha em 24 h, ou apague pelo painel do Supabase (Table Editor > `rooms`, ou SQL: `delete from rooms where created_at < now() - interval '1 day';`).
+- **Contra abuso** (muitas contas anônimas criando salas): ative o CAPTCHA em Authentication > Attack Protection, ou migre para login com e-mail/Google no futuro.
+
+## Configuração de classes
+
+O Host define os jogadores efetivos esperados e pode reduzir assassinos e detetives/médicos (detetives = médicos sempre), de 1 até o máximo da tabela. No sorteio, o servidor limita o ajuste pela tabela do número real de jogadores (`role_counts_custom`).
+
 ## Testes
 
-`supabase/tests/game_test.sql` (162 verificações): tabela de classes para 6 a 24 jogadores, sorteio, persistência do narrador, clique duplicado, fluxo completo da noite e do dia, empates, vitórias, e segurança (RLS e permissões). Para rodar num Postgres local:
+`supabase/tests/game_test.sql` (180 verificações): tabela de classes para 6 a 24 jogadores, sorteio, persistência do narrador, clique duplicado, fluxo completo da noite e do dia, empates, vitórias, e segurança (RLS e permissões). Para rodar num Postgres local:
 
 ```bash
 createdb cd && psql -d cd -f supabase/tests/auth_stub.sql

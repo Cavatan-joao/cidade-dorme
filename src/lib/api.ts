@@ -24,6 +24,8 @@ export interface RoomLookup {
   already_member?: boolean;
 }
 
+export interface MyRoom { id: string; name: string; room_code: string; status: string; players: number; created_at: string }
+
 export const api = {
   createRoom: (roomName: string, name: string, avatar: string, mode: 'HOST' | 'RANDOM') =>
     rpc<{ room_id: string; room_code: string; invite_token: string }>('create_room', {
@@ -35,6 +37,10 @@ export const api = {
   leaveRoom: (room: string) => rpc('leave_room', { p_room: room }),
   kickPlayer: (room: string, player: string) => rpc('kick_player', { p_room: room, p_player: player }),
   touchPresence: (room: string, online: boolean) => rpc('touch_presence', { p_room: room, p_online: online }),
+  setRoleConfig: (room: string, expected: number, assassins: number | null, specials: number | null) =>
+    rpc('set_role_config', { p_room: room, p_expected: expected, p_assassins: assassins, p_specials: specials }),
+  deleteRoom: (room: string) => rpc('delete_room', { p_room: room }),
+  myRooms: () => rpc<MyRoom[]>('my_rooms', {}),
   prepareGame: (room: string) => rpc<string>('prepare_game', { p_room: room }),
   newGame: (room: string, expected: string) => rpc<string>('new_game', { p_room: room, p_expected: expected }),
   changeNarrator: (room: string, expected: string) => rpc<string>('change_narrator', { p_room: room, p_expected: expected }),

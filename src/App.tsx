@@ -11,7 +11,7 @@ import { Home } from './components/Home';
 import { JoinRoom } from './components/JoinRoom';
 import { NarratorPanel } from './components/NarratorPanel';
 import { PlayerScreen } from './components/PlayerScreen';
-import { Spinner, ToastProvider } from './components/ui';
+import { Spinner, ToastProvider, useToast } from './components/ui';
 import { WaitingScreen } from './components/WaitingScreen';
 import { api } from './lib/api';
 
@@ -19,6 +19,7 @@ const STORAGE_KEY = 'cidade-dorme:sala';
 type View = 'home' | 'create' | 'join';
 
 function Shell() {
+  const { push } = useToast();
   const [userId, setUserId] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [view, setView] = useState<View>('home');
@@ -44,7 +45,19 @@ function Shell() {
   const { state, loading, missing, error, connection, onlineIds } = useRoomState(roomId, userId);
 
   // sala guardada que não existe mais / eu não pertenço mais
-  useEffect(() => { if (roomId && !loading && missing) leave(); }, [roomId, loading, missing, leave]);
+  useEffect(() => {
+    if (roomId && !loading && missing) {
+      push('error', 'Você não está mais nesta sala: ela foi encerrada ou você foi removido pelo Host.');
+      leave();
+    }
+  }, [roomId, loading, missing, leave, push]);
+
+  // saída iniciada pela própria pessoa (ex.: Host apagou a sala)
+  useEffect(() => {
+    const f = () => leave();
+    window.addEventListener('cd:left', f);
+    return () => window.removeEventListener('cd:left', f);
+  }, [leave]);
 
   const modals = (
     <>
@@ -96,7 +109,7 @@ function Shell() {
   if (view === 'join') return <JoinRoom initial={invite} onBack={() => { setInvite(null); setView('home'); }} onEnter={enter} />;
   return (
     <>
-      <Home onCreate={() => setView('create')} onJoin={() => setView('join')} onRules={() => setBook('rules')} onManual={() => setBook('manual')} />
+      <Home onCreate={() => setView('create')} onJoin={() => setView('join')} onRules={() => setBook('rules')} onManual={() => setBook('manual')} onEnter={enter} />
       {modals}
     </>
   );

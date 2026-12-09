@@ -35,6 +35,8 @@ create function t.ordinary(r uuid) returns int language sql security definer as 
 create function t.mkroom(host int, mode text, total int, name text default 'Sala') returns jsonb language plpgsql as $$
 declare r jsonb; i int;
 begin
+  perform t.admin();
+  delete from public.rooms where host_user_id = t.u(host);
   perform t.as_user(host);
   r := public.create_room(name, 'Jogador '||host, 'crown', mode);
   for i in 1..total loop
@@ -384,6 +386,85 @@ begin
   perform t.ok(cnt >= 5, 'narradores variam entre jogos ('||cnt||' distintos em 41)');
   select count(distinct x) into cnt from unnest(a1) x;
   perform t.ok(cnt >= 5, 'assassino varia entre jogos ('||cnt||' distintos em 40)');
+end $$;
+
+-- 7. Configuração de classes pelo Host -------------------------------------------------------
+do $$
+declare r jsonb; rid uuid; sid uuid; c record;
+begin
+  select * into c from public.role_counts_custom(10, 1, 1);
+  perform t.ok(c.assassins = 1 and c.detectives = 1 and c.doctors = 1 and c.citizens = 7, 'custom: mínimo 1/1/1 com 10 efetivos');
+  select * into c from public.role_counts_custom(10, 9, 9);
+  perform t.ok(c.assassins = 2 and c.detectives = 1 and c.doctors = 1, 'custom: acima da tabela é reduzido ao máximo');
+  select * into c from public.role_counts_custom(14, null, null);
+  perform t.ok(c.assassins = 3 and c.detectives = 2 and c.doctors = 2 and c.citizens = 7, 'custom: nulo usa a tabela');
+  select * into c from public.role_counts_custom(14, 3, 1);
+  perform t.ok(c.detectives = c.doctors and c.citizens = 14 - 3 - 2, 'custom: detetives sempre iguais a médicos');
+
+  r := t.mkroom(1, 'HOST', 15, 'Config');   -- 14 efetivos
+  rid := (r->>'room_id')::uuid;
+  perform t.as_user(2);
+  perform t.fails(format('select public.set_role_config(%L,14,1,1)', rid), 'Apenas o Host', 'jogador comum não configura classes');
+  perform t.as_user(1);
+  perform t.fails(format('select public.set_role_config(%L,14,4,1)', rid), 'Assassinos: de 1 a 3', 'assassinos acima da tabela');
+  perform t.fails(format('select public.set_role_config(%L,14,1,3)', rid), 'de 1 a 2', 'especiais acima da tabela');
+  perform t.fails(format('select public.set_role_config(%L,14,0,1)', rid), 'Assassinos', 'assassinos abaixo de 1');
+  perform t.fails(format('select public.set_role_config(%L,5,1,1)', rid), '6 a 24', 'esperado fora de 6..24');
+  perform public.set_role_config(rid, 14, 2, 1);
+  sid := public.prepare_game(rid);
+  perform t.admin();
+  perform t.ok((select count(*) from public.player_roles where session_id = sid and role='ASSASSINO') = 2
+           and (select count(*) from public.player_roles where session_id = sid and role='DETETIVE') = 1
+           and (select count(*) from public.player_roles where session_id = sid and role='MEDICO') = 1
+           and (select count(*) from public.player_roles where session_id = sid and role='CIDADAO') = 10, 'sorteio respeita 2 assassinos, 1 detetive, 1 médico');
+
+  -- o ajuste continua valendo em novo jogo e é limitado pelo número real de jogadores
+  perform t.as_user(1);
+  perform public.set_role_config(rid, 24, 5, 3);
+  sid := public.new_game(rid, sid);
+  perform t.admin();
+  perform t.ok((select count(*) from public.player_roles where session_id = sid and role='ASSASSINO') = 3
+           and (select count(*) from public.player_roles where session_id = sid and role='DETETIVE') = 2, 'config acima do real é reduzida à tabela de 14 (3/2/2)');
+end $$;
+
+-- 8. Apagar salas, minhas salas, limite e limpeza ---------------------------------------------------
+do $$
+declare r jsonb; rid uuid; i int; n int;
+begin
+  r := t.mkroom(30, 'HOST', 3, 'Para apagar');
+  rid := (r->>'room_id')::uuid;
+  perform t.as_user(31);
+  perform t.fails(format('select public.delete_room(%L)', rid), 'não é o Host', 'jogador não apaga sala');
+  perform t.ok(jsonb_array_length(public.my_rooms()) = 0, 'minhas salas: quem não é host não vê salas');
+  perform t.as_user(30);
+  perform t.ok(jsonb_array_length(public.my_rooms()) = 1, 'minhas salas: host vê a própria sala');
+  perform public.prepare_game(rid) where false;
+  perform public.delete_room(rid);
+  perform t.admin();
+  perform t.ok(not exists (select 1 from public.rooms where id = rid) and not exists (select 1 from public.players where room_id = rid), 'apagar sala remove sala e jogadores');
+
+  -- apagar sala com partida em andamento (cascata completa)
+  r := t.mkroom(40, 'HOST', 8, 'Em jogo');
+  rid := (r->>'room_id')::uuid;
+  perform t.as_user(40);
+  perform public.start_game(public.prepare_game(rid));
+  perform public.delete_room(rid);
+  perform t.admin();
+  perform t.ok(not exists (select 1 from public.game_sessions where room_id = rid) and not exists (select 1 from public.player_roles pr where not exists (select 1 from public.players p where p.id = pr.player_id)),
+               'apagar sala em jogo remove sessões e classes');
+
+  -- limite de 5 salas por pessoa
+  perform t.admin(); delete from public.rooms where host_user_id = t.u(50);
+  perform t.as_user(50);
+  for i in 1..5 loop perform public.create_room('S'||i, 'Host', 'crown', 'HOST'); end loop;
+  perform t.fails($q$select public.create_room('S6','Host','crown','HOST')$q$, '5 salas', 'limite de 5 salas por pessoa');
+  perform t.admin();
+  update public.rooms set last_activity_at = now() - interval '25 hours' where host_user_id = t.u(50);
+  perform t.as_user(50);
+  perform public.create_room('Nova','Host','crown','HOST');
+  perform t.admin();
+  select count(*) into n from public.rooms where host_user_id = t.u(50);
+  perform t.ok(n = 1, 'salas inativas há mais de 24h são apagadas ao criar nova sala');
 end $$;
 
 rollback;

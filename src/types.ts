@@ -11,6 +11,9 @@ export interface Room {
   initial_narrator_mode: 'HOST' | 'RANDOM';
   current_narrator_id: string | null;
   status: 'lobby' | 'active' | 'closed';
+  config_expected: number | null;
+  config_assassins: number | null;
+  config_specials: number | null;
   created_at: string;
 }
 

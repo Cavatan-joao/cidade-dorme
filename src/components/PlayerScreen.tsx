@@ -5,7 +5,9 @@ import { PHASE_LABEL } from '../lib/utils';
 import type { Connection } from '../hooks/useRoomState';
 import type { RoomState } from '../types';
 import { DetectiveLog, NightPanel } from './NightPanel';
+import { DeleteRoomButton } from './DeleteRoomButton';
 import { PlayerList } from './PlayerList';
+import { RoleConfigButton } from './RoleConfig';
 import { RoleCard } from './RoleCard';
 import { WinnerBanner } from './WinnerBanner';
 import { Btn, ConfirmDialog, HelpButton, useAction } from './ui';
@@ -99,10 +101,14 @@ export function PlayerScreen({ s, onlineIds, connection, onHelp }: {
           <p className="text-center text-sm text-silver-500">Aguarde o Narrador ou o Host iniciarem um novo jogo.</p>
         ))}
 
-        {isHost && !finished && (
-          <div className="rounded-lg border border-silver-400/15 p-3">
-            <p className="mb-2 text-xs text-silver-500">Administração (Host)</p>
-            <Btn variant="danger" className="w-full" loading={busy === 'cancel'} onClick={() => setConfirm('cancel')}>Cancelar partida</Btn>
+        {isHost && (
+          <div className="space-y-2 rounded-lg border border-silver-400/15 p-3">
+            <p className="text-xs text-silver-500">Administração (Host)</p>
+            {!finished && <Btn variant="danger" className="w-full" loading={busy === 'cancel'} onClick={() => setConfirm('cancel')}>Cancelar partida</Btn>}
+            <div className="grid grid-cols-2 gap-2">
+              <RoleConfigButton room={room} playersCount={players.length} />
+              <DeleteRoomButton roomId={room.id} roomName={room.name} />
+            </div>
           </div>
         )}
       </main>

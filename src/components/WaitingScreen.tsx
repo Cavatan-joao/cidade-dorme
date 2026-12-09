@@ -4,7 +4,9 @@ import { api } from '../lib/api';
 import { Avatar } from '../lib/avatars';
 import { countMessage } from '../lib/utils';
 import type { RoomState } from '../types';
+import { DeleteRoomButton } from './DeleteRoomButton';
 import { PlayerList } from './PlayerList';
+import { RoleConfigButton, RoleConfigPanel } from './RoleConfig';
 import { ShareCard } from './ShareCard';
 import { Btn, ConfirmDialog, Cover, HelpButton, Modal, useAction } from './ui';
 
@@ -77,6 +79,13 @@ export function WaitingScreen({ s, onlineIds, onHelp, onLeave }: {
           )}
         </div>
 
+        {isHost && (!session || cancelled) && (
+          <div className="panel mt-4 p-4">
+            <h2 className="mb-3 text-sm font-medium text-silver-300">Configuração de classes</h2>
+            <RoleConfigPanel room={room} playersCount={players.length} />
+          </div>
+        )}
+
         <div className="mt-5 space-y-3 text-center">
           {(!session || finishedOrCancelled) && (
             isHost ? (
@@ -101,11 +110,15 @@ export function WaitingScreen({ s, onlineIds, onHelp, onLeave }: {
             <p className="text-xs text-silver-500">O Narrador sorteado conduz a partida. Você pode cancelar ou refazer o sorteio, se precisar.</p>
           )}
           {isHost && session && prepared && (
+            <RoleConfigButton room={room} playersCount={players.length} className="w-full" />
+          )}
+          {isHost && session && prepared && (
             <div className="grid grid-cols-2 gap-3">
               <Btn variant="ghost" loading={busy === 'redo'} onClick={() => run('redo', () => api.newGame(room.id, session.id), 'Novo sorteio feito.')}>Refazer sorteio</Btn>
               <Btn variant="danger" loading={busy === 'cancel'} onClick={() => run('cancel', () => api.cancelGame(session.id))}>Cancelar</Btn>
             </div>
           )}
+          {isHost && <DeleteRoomButton roomId={room.id} roomName={room.name} className="w-full" />}
           {!isHost && !session && (
             <button className="inline-flex items-center gap-1 text-sm text-silver-500 hover:text-silver-200" onClick={onLeave}><LogOut size={14} />Sair da sala</button>
           )}

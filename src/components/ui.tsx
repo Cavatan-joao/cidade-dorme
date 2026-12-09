@@ -42,6 +42,7 @@ export function useAction() {
     try {
       const r = await fn();
       if (success) push('success', success);
+      window.dispatchEvent(new Event('cd:refresh')); // atualiza a tela de quem agiu sem esperar o Realtime
       return r;
     } catch (e) {
       push('error', errorMessage(e));

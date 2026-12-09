@@ -1,15 +1,15 @@
 import type { Block } from './rules';
 
 export const MANUAL: Block[] = [
-  { t: 'h', text: 'O que é e o que você precisa para jogar' },
-  { t: 'p', text: 'Cidade Dorme é jogado com todos os participantes presentes em um mesmo local sorteando suas classes para dar início ao jogo. Para este sorteio, cada pessoa usando o próprio celular, tablet ou computador conectado à internet e presentes na mesma sala de jogo. O sistema sorteia as classes aleatoriamente em segredo entre cada jogador, e sincroniza tudo em tempo real no celular do narrador. As conversas, acusações e defesas acontecem em discussões com seus companheiros de jogo.' },
+  { t: 'h', text: 'O que é e o que você precisa' },
+  { t: 'p', text: 'Cidade Dorme é jogado com todos na mesma sala (ou em chamada de voz/vídeo), cada pessoa usando o próprio celular, tablet ou computador. O sistema sorteia as classes em segredo, mostra a cada um só o que lhe pertence e sincroniza tudo em tempo real. As conversas, acusações e defesas acontecem de viva voz.' },
   { t: 'li', text: 'Participantes: de 7 a 25 pessoas na sala. Uma delas é o Narrador, então jogam de 6 a 24 jogadores efetivos.' },
   { t: 'li', text: 'Cada pessoa precisa de um aparelho com internet e navegador. Não é preciso instalar nada.' },
   { t: 'li', text: 'Mantenha a tela virada para si durante a partida: ela mostra informações secretas.' },
 
   { t: 'h', text: 'Quem é quem na sala' },
-  { t: 'li', text: 'Host: quem cria a sala. Compartilha o acesso, fecha as entradas, dispara o sorteio e pode cancelar ou refazer a partida. O Host não vê as classes dos outros, a menos que também seja o Narrador. (Pessoa que cria as primeiras configurações do jogo.)' },
-  { t: 'li', text: 'Narrador: conduz a partida pelo seu dispositivo pessoal, vê a classe de todos, chama cada etapa da noite, registra os votos e anuncia os resultados. Não recebe personagem e não vota. Pode ser o próprio Host ou alguém sorteado.' },
+  { t: 'li', text: 'Host: quem cria a sala. Compartilha o acesso, fecha as entradas, dispara o sorteio e pode cancelar ou refazer a partida. O Host não vê as classes dos outros, a menos que também seja o Narrador.' },
+  { t: 'li', text: 'Narrador: conduz a partida pelo painel, vê a classe de todos, chama cada etapa da noite, registra os votos e anuncia os resultados. Não recebe personagem e não vota. Pode ser o próprio Host ou alguém sorteado.' },
   { t: 'li', text: 'Jogadores: recebem uma classe secreta e jogam conversando, investigando e votando.' },
 
   { t: 'h', text: 'Parte 1: criando a partida (Host)' },
@@ -22,6 +22,22 @@ export const MANUAL: Block[] = [
   { t: 'li', text: '7. Se alguém entrou por engano ou está ausente, toque no X ao lado do nome para remover. A pessoa poderá entrar de novo com o código.' },
   { t: 'li', text: '8. Quando todos estiverem na sala, toque em Encerrar entradas e sortear e confirme. Isso fecha a sala para novos jogadores, define o Narrador e sorteia as classes uma única vez. O botão só libera com pelo menos 7 pessoas na sala.' },
   { t: 'p', text: 'Atenção: depois do sorteio ninguém novo consegue entrar. Quem já estava na sala pode sair e voltar sem problema.' },
+
+  { t: 'h', text: 'Configurar as classes (Host)' },
+  { t: 'p', text: 'Na sala de espera, o Host vê a tabela de jogadores efetivos e pode ajustar quantos assassinos, detetives e médicos haverá. A configuração vale para o próximo sorteio, inclusive Novo jogo.' },
+  { t: 'li', text: 'Jogadores efetivos esperados: use [−] e [+] (ou toque numa linha da tabela) para dizer, mais ou menos, quantos vão jogar, sem contar o Narrador. A tabela define o máximo de cada classe para essa quantidade.' },
+  { t: 'li', text: 'Assassinos: de 1 até o máximo da tabela.' },
+  { t: 'li', text: 'Detetives e médicos: de 1 até o máximo da tabela. Os dois andam juntos: ao diminuir ou aumentar um, o outro muda na mesma medida.' },
+  { t: 'li', text: 'Cidadãos: sempre o restante.' },
+  { t: 'li', text: 'Voltar ao padrão da tabela: desfaz o ajuste manual.' },
+  { t: 'p', text: 'Se, na hora do sorteio, o número real de jogadores cair em outra faixa da tabela, os valores acima do máximo dessa faixa são reduzidos automaticamente. O painel mostra, antes do sorteio, a distribuição que será usada.' },
+
+  { t: 'h', text: 'Remover participantes e apagar salas (Host)' },
+  { t: 'li', text: 'Remover participante: antes do sorteio, toque no X ao lado do nome. A pessoa volta sozinha para a tela inicial, com um aviso, e a lista de todos atualiza na hora.' },
+  { t: 'li', text: 'Apagar sala: botão Apagar sala na sala de espera, no painel do Narrador ou na tela do Host. Apaga a sala e todos os dados dela, e todos os participantes voltam para a tela inicial.' },
+  { t: 'li', text: 'Minhas salas: na tela inicial, aparece quando você criou salas neste navegador. Lista as salas e permite entrar ou apagar cada uma.' },
+  { t: 'li', text: 'Cada pessoa pode ter até 5 salas ao mesmo tempo. Salas sem nenhuma atividade há mais de 24 horas são apagadas automaticamente.' },
+  { t: 'p', text: 'As salas ficam ligadas ao navegador em que foram criadas (não há login). Se você limpar os dados do navegador ou trocar de aparelho, não conseguirá mais administrar aquela sala; ela será apagada sozinha depois de 24 horas sem atividade.' },
 
   { t: 'h', text: 'Como instruir os jogadores a entrar' },
   { t: 'p', text: 'Envie esta orientação no grupo dos amigos: abra o link da sala ou o endereço do site, toque em Participar de partida, escaneie o QR Code ou digite o código, escolha um nome que ninguém na sala esteja usando e um avatar, e entre. Depois é só aguardar na sala de espera.' },
